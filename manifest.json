@@ -1,0 +1,95 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "120",
+  "name": "Smart Mute",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvUmktRGyaEe4Uky7njwkK/qG0CjK8+gQeiw4VXlsOIXqkC/s/5b6uF3mtl3+lxlK6jtbHpAy/xMTC6SCvcfRfokCOJM9gUzyp5dbwJFyVKJteeFyfcwtHI09uEZAwMp5Tbs5jMsLjtQNR6OA81xREFIle3Kzh9ZSej4eJzUbn7VO4tRkj3f8FIQSq25b61t2LAWhtvRJTIf9M9WstKgpKfXmJBadNKuMmo01nKvoH1znUtU31JE+9MGOkEZY3eLVz8eQ74PaeEbFRlwFp5+72R3VjTDlc/vptVUgf08WKhO26DJZ39dV09mZcENtXH7S5K7p7SUPeSPBgboRFThqXwIDAQAB",
+  "version": "2.0.0",
+  "description": "Hide X posts by word or author, and blur image board posts by tag.",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://twitter.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "shared/constants.js",
+        "x/matcher.js",
+        "x/dom-extractor.js",
+        "x/content.js"
+      ],
+      "css": [
+        "x/content.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "x/x-sync.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://*.danbooru.donmai.us/*",
+        "*://danbooru.donmai.us/*",
+        "*://*.e621.net/*",
+        "*://e621.net/*",
+        "*://*.gelbooru.com/*",
+        "*://gelbooru.com/*",
+        "*://*.rule34.xxx/*",
+        "*://rule34.xxx/*",
+        "*://*.safebooru.org/*",
+        "*://safebooru.org/*",
+        "*://*.konachan.com/*",
+        "*://konachan.com/*",
+        "*://*.yande.re/*",
+        "*://yande.re/*"
+      ],
+      "js": [
+        "shared/constants.js",
+        "tags/blacklistCore.js",
+        "tags/tag-store.js",
+        "tags/content-script.js"
+      ],
+      "css": [
+        "tags/styles.css"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Smart Mute",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

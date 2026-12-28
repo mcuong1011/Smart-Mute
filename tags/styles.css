@@ -1,0 +1,40 @@
+/* Image tags - injected styles */
+
+/* Blacklisted post placeholder (similar to native site behavior) */
+.blacklisted-image {
+  position: relative;
+}
+
+/* Blur the contents, not the post itself, so the label below stays readable */
+.blacklisted-image > * {
+  opacity: 0.3;
+  filter: blur(5px);
+  transition: opacity 0.2s, filter 0.2s;
+}
+
+.blacklisted-image:hover > * {
+  opacity: 0.7;
+  filter: blur(2px);
+}
+
+/* Marker class for posts matched by this extension */
+.blacklist-tags-hidden {
+  display: inherit;
+}
+
+/* Overlay text for blacklisted posts */
+.blacklisted-image::after {
+  content: "Blacklisted";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  pointer-events: none;
+  z-index: 9999;
+}

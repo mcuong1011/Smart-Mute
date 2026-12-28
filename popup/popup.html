@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Mute</title>
+  <link rel="stylesheet" href="../ui/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M7 8l5-5 5 5M12 3v12"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M22 4v6h-6M2 20v-6h6M4 9a8.5 8.5 0 0 1 14-3.2L22 10M2 14l4 4.2A8.5 8.5 0 0 0 20 15"/></symbol>
+  </svg>
+
+  <header class="brand">
+    <img src="../icons/icon.svg" width="22" height="22" alt=""><h1>Smart Mute</h1>
+    <div class="tools">
+      <a class="icon" id="pop-manage" href="../options/options.html" target="_blank" aria-label="Full Manager" title="Full Manager"><svg aria-hidden="true"><use href="#i-gear"/></svg></a>
+      <button type="button" class="icon" id="more" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" aria-label="Backup" title="Export or import"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+      <div class="menu" id="more-menu" role="menu" aria-labelledby="more" hidden>
+        <button type="button" role="menuitem" tabindex="-1" id="pop-export"><svg aria-hidden="true"><use href="#i-down"/></svg>Export JSON</button>
+        <button type="button" role="menuitem" tabindex="-1" id="pop-import"><svg aria-hidden="true"><use href="#i-up"/></svg>Import JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mods" role="group" aria-label="Rule lists">
+    <div class="mod" data-mod="x">
+      <button type="button" class="mod-btn" data-pick="x"><b>X posts</b><span>x.com</span></button>
+      <label class="switch"><input type="checkbox" id="pop-x-on" data-enable="x" aria-label="Mute X posts"><i></i></label>
+    </div>
+    <div class="mod" data-mod="tags">
+      <button type="button" class="mod-btn" data-pick="tags"><b>Image tags</b><span>7 image boards</span></button>
+      <label class="switch"><input type="checkbox" id="pop-tags-on" data-enable="tags" aria-label="Blur image tags"><i></i></label>
+    </div>
+  </div>
+
+  <dl class="stats" aria-label="Hidden post statistics">
+    <div><dt>This tab</dt><dd id="pop-tab">0</dd></div>
+    <div><dt>Total hidden</dt><dd id="pop-total">0</dd></div>
+    <div><dt id="pop-count-label">Active rules</dt><dd id="pop-count">0</dd></div>
+  </dl>
+  <p class="note" id="pop-note" hidden></p>
+
+  <!-- X posts list -->
+  <div data-panel="x">
+    <form class="box" id="pop-x-form" novalidate>
+      <div class="line">
+        <input type="text" id="pop-x-input" placeholder="Word, emoji, @handle or regex" aria-label="Mute pattern" autocomplete="off" spellcheck="false">
+        <button class="btn main">Add</button>
+      </div>
+      <div class="line spread">
+        <div class="seg" role="group" aria-label="Match target" id="pop-target">
+          <button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="content" aria-pressed="false">Content</button><button type="button" data-v="author" aria-pressed="false">Author</button>
+        </div>
+        <div class="line tight">
+          <select id="pop-type" aria-label="Match type"><option value="substring">Substring</option><option value="whole_word">Whole word</option><option value="regex">Regex</option></select>
+          <button type="button" class="chip" id="pop-case" aria-pressed="false" title="Case-sensitive matching">Aa</button>
+        </div>
+      </div>
+      <p class="msg" id="pop-x-msg" role="status" hidden></p>
+    </form>
+    <div class="line">
+      <div class="find"><input type="search" id="pop-x-find" placeholder="Filter rules..." aria-label="Filter rules"><span id="pop-x-shown"></span></div>
+      <button type="button" class="sync" id="pop-sync"><svg aria-hidden="true"><use href="#i-sync"/></svg><span>Sync from X</span></button>
+    </div>
+    <ul class="rows" id="pop-rules"></ul>
+  </div>
+
+  <!-- Image tags list -->
+  <div data-panel="tags">
+    <form class="box" id="pop-tag-form" novalidate>
+      <div class="line">
+        <input type="text" id="pop-tag-input" placeholder="Tag name, e.g. blue_eyes" title="Matches the whole tag. Spaces become underscores." autocomplete="off" spellcheck="false">
+        <button class="btn main">Add</button>
+      </div>
+      <div class="line spread">
+        <div class="seg" role="group" aria-label="Tag list">
+          <button type="button" data-list="blacklist" aria-pressed="true">Blacklist</button><button type="button" data-list="whitelist" aria-pressed="false">Whitelist</button>
+        </div>
+        <p class="hint" id="pop-tag-hint"></p>
+      </div>
+      <p class="msg" id="pop-tag-msg" role="status" hidden></p>
+    </form>
+    <div class="find"><input type="search" id="pop-tag-find"><span id="pop-tag-shown"></span></div>
+    <div class="chips" id="pop-tags"></div>
+  </div>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/sites.js"></script>
+  <script src="../tags/blacklistCore.js"></script>
+  <script src="../tags/tag-store.js"></script>
+  <script src="../x/rules-store.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/backup.js"></script>
+  <script src="../ui/ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+/*
+ * Virtual-scroll-safe zero-trace hiding for Smart Mute.
+ * Keeps React-owned [data-testid="cellInnerDiv"] containers mounted while
+ * collapsing their rendered box and children to 0px so ResizeObserver pulls
+ * subsequent posts up cleanly without gaps or reconciliation errors.
+ */
+[data-testid="cellInnerDiv"][data-xsm-hidden="true"] {
+  min-height: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+[data-testid="cellInnerDiv"][data-xsm-hidden="true"] > * {
+  display: none !important;
+}
+
+article[data-testid="tweet"][data-xsm-hidden="true"] {
+  display: none !important;
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Mute options</title>
+  <link rel="icon" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="../ui/ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <img src="../icons/icon.svg" width="34" height="34" alt="">
+      <div><h1>Smart Mute</h1><p>Hide X posts by word or author, and blur image board posts by tag</p></div>
+    </header>
+
+    <div class="opt-nav" role="tablist" aria-label="Options sections">
+      <button type="button" role="tab" id="tab-x" data-sec="x" aria-controls="sec-x">X posts <span id="nav-x"></span></button>
+      <button type="button" role="tab" id="tab-tags" data-sec="tags" aria-controls="sec-tags">Image tags <span id="nav-tags"></span></button>
+      <button type="button" role="tab" id="tab-backup" data-sec="backup" aria-controls="sec-backup">Backup</button>
+    </div>
+
+    <!-- X posts -->
+    <div role="tabpanel" id="sec-x" aria-labelledby="tab-x">
+      <div class="cards">
+        <div class="card power"><div><h2>Mute X posts</h2><p>Matching posts disappear from x.com</p></div>
+          <label class="switch"><input type="checkbox" id="opt-x-on" data-enable="x" aria-label="Mute X posts"><i></i></label></div>
+        <div class="card nums"><dl>
+          <div><dt>Total hidden</dt><dd id="opt-hidden">0</dd></div>
+          <div><dt>Hidden by content</dt><dd id="opt-content">0</dd></div>
+          <div><dt>Hidden by author</dt><dd id="opt-author">0</dd></div>
+          <div><dt>Active rules</dt><dd id="opt-active">0</dd></div>
+        </dl><button type="button" class="btn risk" id="reset-x">Reset stats</button></div>
+      </div>
+      <div class="work">
+        <div class="side">
+          <form class="card" id="one-form" novalidate>
+            <h2>Add rule</h2>
+            <label class="field">Pattern<input type="text" id="one-pattern" placeholder="Word, character, emoji, @handle, or regex" autocomplete="off" spellcheck="false"></label>
+            <div class="pair">
+              <label class="field">Target<select id="one-target"><option value="both">Both</option><option value="content">Content only</option><option value="author">Author name / @handle</option></select></label>
+              <label class="field">Match type<select id="one-type"><option value="substring">Substring</option><option value="whole_word">Whole word</option><option value="regex">Regex</option></select></label>
+            </div>
+            <label class="check"><input type="checkbox" id="one-case">Case-sensitive (Aa)</label>
+            <button class="btn main">Add rule</button>
+            <p class="msg" id="one-msg" role="status" hidden></p>
+          </form>
+          <form class="card" id="bulk-form" novalidate>
+            <h2>Bulk add</h2>
+            <label class="field">One pattern per line<textarea id="bulk-text" rows="4" placeholder="crypto&#10;★&#10;@spam_bot" spellcheck="false"></textarea></label>
+            <div class="pair">
+              <label class="field">Target<select id="bulk-target"><option value="both">Both</option><option value="content">Content only</option><option value="author">Author name / @handle</option></select></label>
+              <label class="field">Match type<select id="bulk-type"><option value="substring">Substring</option><option value="whole_word">Whole word</option><option value="regex">Regex</option></select></label>
+            </div>
+            <label class="check"><input type="checkbox" id="bulk-case">Case-sensitive (Aa)</label>
+            <button class="btn alt">Add all lines</button>
+            <p class="msg" id="bulk-msg" role="status" hidden></p>
+          </form>
+          <div class="card">
+            <h2>Sync from X</h2>
+            <label class="field">Sync mode<select id="sync-mode"><option value="merge">Merge new X muted words</option><option value="replace">Replace previous X-synced words</option></select></label>
+            <button type="button" class="btn main" id="opt-sync">Sync from X muted words</button>
+            <p class="hint" id="sync-status"></p>
+            <p class="msg" id="sync-msg" role="status" hidden></p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="line spread wrap"><h2>Mute rules</h2><input type="search" id="opt-x-find" class="short" placeholder="Search rules..." aria-label="Search rules"></div>
+          <div class="filters" id="opt-filters" role="group" aria-label="Filter rules"></div>
+          <ul class="rows" id="opt-rules"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image tags -->
+    <div role="tabpanel" id="sec-tags" aria-labelledby="tab-tags">
+      <div class="cards">
+        <div class="card power"><div><h2>Blur image tags</h2><p>Matching thumbnails are blurred until you hover</p></div>
+          <label class="switch"><input type="checkbox" id="opt-tags-on" data-enable="tags" aria-label="Blur image tags"><i></i></label></div>
+        <div class="card nums"><dl>
+          <div><dt>Posts blurred</dt><dd id="opt-blurred">0</dd></div>
+          <div><dt>Blacklisted tags</dt><dd id="opt-blacklist">0</dd></div>
+          <div><dt>Whitelisted tags</dt><dd id="opt-whitelist">0</dd></div>
+        </dl><button type="button" class="btn risk" id="reset-tags">Reset stats</button></div>
+      </div>
+      <div class="work">
+        <div class="side">
+          <form class="card" id="tags-form" novalidate>
+            <h2>Add tags</h2>
+            <label class="field">One per line, or separated by commas<textarea id="tags-text" rows="5" placeholder="blue_eyes&#10;monochrome, sketch" spellcheck="false"></textarea></label>
+            <label class="field">Add to<select id="tags-to"><option value="blacklist">Blacklist: blur these posts</option><option value="whitelist">Whitelist: never blur these posts</option></select></label>
+            <p class="hint">Matches the whole tag: cat does not match cat_ears. A post with a whitelisted tag stays clear, even with blacklisted tags on it.</p>
+            <button class="btn main">Add tags</button>
+            <p class="msg" id="tags-msg" role="status" hidden></p>
+          </form>
+          <div class="card"><h2>Runs on</h2><ul class="sites" id="sites"></ul></div>
+        </div>
+        <div class="card">
+          <div class="line spread wrap"><div class="filters" id="opt-lists" role="group" aria-label="Tag list"></div><div class="az-head"><input type="search" id="opt-tag-find" class="short"><button type="button" class="btn risk" id="clear-tags">Clear all</button></div></div>
+          <div id="opt-tags" class="az"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backup -->
+    <div role="tabpanel" id="sec-backup" aria-labelledby="tab-backup">
+      <div class="halves">
+        <div class="card">
+          <h2>Export</h2>
+          <p>One file holds every list: <b id="exp-x"></b>, <b id="exp-blacklist"></b> and <b id="exp-whitelist"></b>.</p>
+          <div class="line wrap"><button type="button" class="btn main" id="export-json">Export JSON</button><button type="button" class="btn alt" id="export-x">X rules as TXT</button><button type="button" class="btn alt" data-export="blacklist">Blacklist as TXT</button><button type="button" class="btn alt" data-export="whitelist">Whitelist as TXT</button></div>
+        </div>
+        <div class="card">
+          <h2>Import</h2>
+          <button type="button" class="drop" id="drop"><b>Choose a JSON or TXT file</b><span>or drag and drop it here</span></button>
+          <label class="field">Put lines from a TXT file into<select id="txt-to"><option value="blacklist">Image tags: blacklist</option><option value="whitelist">Image tags: whitelist</option><option value="x">X posts</option></select></label>
+          <p class="msg" id="io-msg" role="status" hidden></p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Files it recognises</h2>
+        <ul class="formats">
+          <li><b>Smart Mute backup</b><span>Restores every list</span></li>
+          <li><b>X Smart Mute export</b><span>Adds to X posts</span></li>
+          <li><b>BlackList Tags export</b><span>Adds to the image tag blacklist</span></li>
+        </ul>
+        <p class="hint">Importing never deletes anything. Entries you already have are skipped.</p>
+      </div>
+    </div>
+  </main>
+
+  <input type="file" id="file" accept=".json,.txt" hidden>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/sites.js"></script>
+  <script src="../tags/blacklistCore.js"></script>
+  <script src="../tags/tag-store.js"></script>
+  <script src="../x/rules-store.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/backup.js"></script>
+  <script src="../ui/ui.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
